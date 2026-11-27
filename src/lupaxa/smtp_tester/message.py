@@ -9,13 +9,7 @@ DEFAULT_SUBJECT = "Simple test message"
 DEFAULT_BODY = "This is the body of the message."
 
 
-def build_test_message(
-    from_address: str,
-    to_address: str,
-    *,
-    subject: str = DEFAULT_SUBJECT,
-    body: str = DEFAULT_BODY,
-) -> EmailMessage:
+def build_test_message(from_address: str, to_address: str, *, subject: str = DEFAULT_SUBJECT, body: str = DEFAULT_BODY) -> EmailMessage:
     """Assemble a plain-text test message.
 
     Parameters

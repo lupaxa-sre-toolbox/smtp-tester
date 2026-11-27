@@ -16,11 +16,6 @@ def test_build_test_message_headers_and_body() -> None:
 
 
 def test_build_test_message_custom_subject_and_body() -> None:
-    message = build_test_message(
-        "from@example.com",
-        "to@example.com",
-        subject="Probe",
-        body="ping",
-    )
+    message = build_test_message("from@example.com", "to@example.com", subject="Probe", body="ping")
     assert message["Subject"] == "Probe"
     assert "ping" in message.get_content()

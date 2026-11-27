@@ -90,41 +90,20 @@ def send_test_message(
     _validate_port(port)
     _validate_timeout(timeout)
     user, secret = _auth_pair(username, password)
-    message = build_test_message(
-        from_address,
-        to_address,
-        subject=subject,
-        body=body,
-    )
+    message = build_test_message(from_address, to_address, subject=subject, body=body)
     try:
         _trace(debug, "connecting to %s:%s", host, port)
         server = _connect(host, port, timeout, use_tls)
         try:
-            _deliver(
-                server,
-                user,
-                secret,
-                message,
-                starttls=starttls and not use_tls,
-                debug=debug,
-            )
+            _deliver(server, user, secret, message, starttls=starttls and not use_tls, debug=debug)
         finally:
             _close(server)
     except _StarttlsRequired:
-        return SmtpTestResult(
-            False,
-            to_address,
-            "STARTTLS is required but the server did not advertise it",
-        )
+        return SmtpTestResult(False, to_address, "STARTTLS is required but the server did not advertise it")
     except smtplib.SMTPAuthenticationError as exc:
         return _failure(to_address, f"authentication failed: {_smtp_text(exc)}", exc)
     except smtplib.SMTPRecipientsRefused as exc:
-        return SmtpTestResult(
-            False,
-            to_address,
-            "all recipient addresses refused",
-            smtp_code=_refused_code(exc),
-        )
+        return SmtpTestResult(False, to_address, "all recipient addresses refused", smtp_code=_refused_code(exc))
     except smtplib.SMTPSenderRefused as exc:
         return _failure(to_address, f"sender refused: {_smtp_text(exc)}", exc)
     except smtplib.SMTPDataError as exc:
@@ -178,15 +157,7 @@ def _connect(host: str, port: int, timeout: float, use_tls: bool) -> smtplib.SMT
     return smtplib.SMTP(host=host, port=port, timeout=timeout)
 
 
-def _deliver(
-    server: smtplib.SMTP,
-    username: str | None,
-    password: str | None,
-    message: EmailMessage,
-    *,
-    starttls: bool,
-    debug: bool,
-) -> None:
+def _deliver(server: smtplib.SMTP, username: str | None, password: str | None, message: EmailMessage, *, starttls: bool, debug: bool) -> None:
     _trace(debug, "EHLO")
     server.ehlo()
     if starttls:
@@ -216,11 +187,7 @@ def _close(server: smtplib.SMTP) -> None:
         server.close()
 
 
-def _failure(
-    to_address: str,
-    detail: str,
-    exc: smtplib.SMTPResponseException,
-) -> SmtpTestResult:
+def _failure(to_address: str, detail: str, exc: smtplib.SMTPResponseException) -> SmtpTestResult:
     return SmtpTestResult(False, to_address, detail, smtp_code=exc.smtp_code)
 
 

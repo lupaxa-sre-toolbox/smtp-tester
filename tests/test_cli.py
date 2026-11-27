@@ -71,7 +71,7 @@ def test_parser_overrides() -> None:
             "--body",
             "ping",
             "--verbose",
-        ],
+        ]
     )
     assert args.smtp_port == 587
     assert args.timeout == 2.5
@@ -97,11 +97,7 @@ def test_resolve_auth_from_flags() -> None:
 
 
 def test_resolve_auth_from_env() -> None:
-    assert resolve_auth(
-        None,
-        None,
-        {"SMTP_USERNAME": "from-env", "SMTP_PASSWORD": "from-env-pass"},
-    ) == ("from-env", "from-env-pass")
+    assert resolve_auth(None, None, {"SMTP_USERNAME": "from-env", "SMTP_PASSWORD": "from-env-pass"}) == ("from-env", "from-env-pass")
 
 
 def test_resolve_auth_omitted() -> None:
@@ -133,10 +129,7 @@ def test_main_success(capsys) -> None:
 
 def test_main_skips_auth(capsys) -> None:
     result = SmtpTestResult(True, "to@example.com", "email sent to to@example.com")
-    with (
-        patch("lupaxa.smtp_tester.cli.send_test_message", return_value=result) as send,
-        patch("lupaxa.smtp_tester.cli.os.environ", {}),
-    ):
+    with patch("lupaxa.smtp_tester.cli.send_test_message", return_value=result) as send, patch("lupaxa.smtp_tester.cli.os.environ", {}):
         assert main(_CONNECT) == 0
     assert send.call_args.args[2] is None
     assert send.call_args.args[3] is None
